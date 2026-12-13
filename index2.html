@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المايكروغريد الهجين بإدارة طاقة بالمنطق الضبابي – نموذج ثلاثي الأبعاد</title>
+<meta name="claude:search" content="نموذج ثلاثي الأبعاد ومحاكاة تفاعلية لمايكروغريد هجين: ألواح شمسية وتوربين رياح وبطارية LiFePO4 ومحول ثنائي الاتجاه ومحول DC/AC، مع نظام إدارة طاقة بالمنطق الضبابي (Fuzzy Logic) للتحكم بشحن وتفريغ البطارية. Hybrid microgrid fuzzy energy management 3D simulation.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#f4f5f7;--bg2:#bcc3cc;--fg:#15171a;--pn:rgba(255,255,255,.92);--bd:#b9bec7;--ac:#1f9d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#454a54;--bg2:#15171b;--fg:#eef0f3;--pn:rgba(28,30,35,.92);--bd:#4a4f58}}
+:root[data-theme="dark"]{--bg1:#454a54;--bg2:#15171b;--fg:#eef0f3;--pn:rgba(28,30,35,.92);--bd:#4a4f58}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--fg);background:radial-gradient(circle at 50% 42%,var(--bg1),var(--bg2))}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+h1{position:absolute;top:10px;right:14px;margin:0;font-size:clamp(14px,2.1vw,20px);z-index:3;max-width:56%;line-height:1.35}
+h1 small{display:block;font-weight:400;font-size:.6em;opacity:.7;direction:ltr;text-align:right}
+#bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:3;width:calc(100% - 20px);max-width:940px}
+button{font:inherit;font-size:13px;padding:7px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--fg);cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.lb{position:absolute;z-index:2;pointer-events:none;font-size:11px;font-weight:600;white-space:nowrap;padding:2px 7px;border-radius:6px;background:var(--pn);border:1px solid var(--bd);border-right:4px solid var(--c);transform:translate(-50%,-135%);direction:ltr}
+.lb:after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);border:1px solid #fff}
+.pnl{position:absolute;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;z-index:3;font-size:12.5px;overflow:auto;display:none}
+.pnl.show{display:block}
+#list{top:56px;left:10px;width:290px;max-height:calc(100% - 140px)}
+#list div{padding:6px 0;border-bottom:1px solid var(--bd)}#list div:last-child{border:0}
+#list b{display:block;direction:ltr;text-align:left}
+#list i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:6px;border:1px solid rgba(0,0,0,.4)}
+#list span{opacity:.75}
+#sim{top:70px;right:10px;width:318px;max-height:calc(100% - 150px)}
+#sim h3{margin:0 0 6px;font-size:14px}
+.sl{display:flex;align-items:center;gap:6px;margin:5px 0}.sl label{flex:0 0 112px;font-size:12px}.sl input{flex:1;min-width:0}.sl output{flex:0 0 42px;text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+.ck{display:flex;gap:14px;margin:6px 0;font-size:12px}
+#rd{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}
+#rd div{border:1px solid var(--bd);border-radius:8px;padding:3px 7px;font-size:11.5px;direction:ltr;display:flex;justify-content:space-between}
+#rd b{font-variant-numeric:tabular-nums}
+#fz{width:100%;height:auto;display:block}
+#rl{font-size:11px;direction:ltr;text-align:left;opacity:.85;line-height:1.55}
+#mode{font-weight:700;text-align:center;padding:4px;border-radius:8px;margin:4px 0;color:#fff}
+#tools{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:6px}
+#hint{position:absolute;bottom:92px;width:100%;text-align:center;font-size:12px;opacity:.6;z-index:2;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<h1>تصميم ومحاكاة مايكروغريد هجين بإدارة الطاقة بالمنطق الضبابي<small>Hybrid Microgrid · Fuzzy Logic Energy Management · Battery Charge–Discharge Control</small></h1>
+<div id="tools"><button id="bList">المكونات</button><button id="bSim" class="on">المحاكاة</button></div>
+<div id="list" class="pnl"></div>
+<div id="sim" class="pnl show">
+<h3>المحاكاة والتحكم الضبابي <span id="clk" style="float:left;direction:ltr;opacity:.7"></span></h3>
+<div id="sls"></div>
+<div class="ck"><label><input type="checkbox" id="kGrid" checked> الشبكة متصلة</label><label><input type="checkbox" id="kAuto"> دورة يوم كامل</label></div>
+<div id="mode">—</div><div id="rd"></div>
+<canvas id="fz" width="300" height="118"></canvas><div id="rl"></div>
+</div>
+<div id="hint">اسحب للتدوير · عجلة/قرص أصابع للتقريب</div>
+<div id="bar">
+<button data-v="q" class="on">عام</button><button data-v="p">الألواح</button><button data-v="w">التوربين</button><button data-v="c">لوحة القدرة</button><button data-v="k">البطارية</button><button data-v="h">المنزل</button><button data-v="t">أعلى</button>
+<button id="bOpen">فتح اللوحة</button><button id="bLab" class="on">الوسوم</button><button id="bRot">دوران تلقائي</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const PI=Math.PI,V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(34,1,.1,100);
+(function(){const es=new THREE.Scene(),g=new THREE.SphereGeometry(10,32,16),pa=g.attributes.position,cl=[];
+ for(let i=0;i<pa.count;i++){const v=.15+.85*Math.pow(pa.getY(i)/20+.5,1.3);cl.push(v,v,v*1.04)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));es.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ [[6,5,6],[-7,3,-4],[0,9,0]].forEach(p=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,4),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);es.add(m)});
+ S.environment=new THREE.PMREMGenerator(R).fromScene(es,.02).texture})();
+S.add(new THREE.HemisphereLight(0xffffff,0x667088,.5));
+const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(-6,12,8);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});dl.shadow.bias=-.0006;S.add(dl);
+const W=new THREE.Group();S.add(W);
+// ---------- helpers ----------
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.1},o));
+const GOLD=0xd4a93a,METAL=0xc8ccd4,ALC=0xc9ced6,AL={metalness:.85,roughness:.35},CU=0xb87333;
+function bx(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);g.add(m);return m}
+function cy(g,r,h,c,x,y,z,ax,o={}){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32),M(c,o));m.position.set(x,y,z);if(ax=='x')m.rotation.z=PI/2;if(ax=='z')m.rotation.x=PI/2;g.add(m);return m}
+function G(x,y,z,p=W){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g}
+function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function silk(g,w,h,z,fn,px=900,ox=0,oy=0){const Wc=px,Hc=Math.round(px*h/w),s=px/w,P=(X,Y)=>[(X/w+.5)*Wc,(.5-Y/h)*Hc];
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(Wc,Hc,c=>fn(c,P,s)),transparent:true}));m.position.set(ox,oy,z);g.add(m);return m}
+const T=(c,P,s,t,X,Y,sz,col='#fff')=>{const[a,b]=P(X,Y);c.fillStyle=col;c.font='bold '+sz*s+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(t,a,b)};
+const D=(c,P,s,X,Y,r,col)=>{const[a,b]=P(X,Y);c.fillStyle=col;c.beginPath();c.arc(a,b,r*s,0,7);c.fill()};
+const RC=(c,P,s,X,Y,w,h,col)=>{const[a,b]=P(X,Y);c.fillStyle=col;c.fillRect(a-w*s/2,b-h*s/2,w*s,h*s)};
+const led=(g,x,y,z,c)=>bx(g,.03,.018,.014,c,x,y,z,{emissive:c,emissiveIntensity:1.3});
+function term(g,x,y,col){cy(g,.022,.05,col,x,y,.08,'z',{roughness:.4});cy(g,.014,.012,METAL,x,y,.108,'z',{metalness:.9})}
+const L=[];function reg(name,desc,col,obj,inn,dy=.2){L.push({name,desc,col,obj,inn,dy})}
+function dyn(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return{c,x:c.getContext('2d'),t}}
+// ---------- site ----------
+cy(W,11,.1,0x7aa064,0,-.1,0,'y',{roughness:.95});bx(W,15,.1,10,0xcfd3d8,0,-.05,-.3,{roughness:.9});
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.28}));gnd.rotation.x=-PI/2;gnd.position.y=.001;gnd.receiveShadow=true;S.add(gnd);
+const sun=new THREE.Mesh(new THREE.SphereGeometry(.9,24,16),new THREE.MeshBasicMaterial({color:0xffd24a}));sun.position.set(-9,9,-8);S.add(sun);
+// ---------- PV array ----------
+const pvT=tex(256,420,(c,w,h)=>{c.fillStyle='#10285c';c.fillRect(0,0,w,h);c.strokeStyle='#5b7bb8';c.lineWidth=1.2;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(i*w/6,0);c.lineTo(i*w/6,h);c.stroke()}for(let j=0;j<=10;j++){c.beginPath();c.moveTo(0,j*h/10);c.lineTo(w,j*h/10);c.stroke()}c.strokeStyle='#cfd8ea';c.lineWidth=.8;for(let i=0;i<6;i++)for(let k=1;k<=2;k++){c.beginPath();c.moveTo((i+k/3)*w/6,0);c.lineTo((i+k/3)*w/6,h);c.stroke()}});
+const pvM=new THREE.MeshPhysicalMaterial({map:pvT,roughness:.15,metalness:.3,clearcoat:1,clearcoatRoughness:.1});
+const pv=G(-5.3,.55,-3.3);pv.rotation.x=-.52;
+for(let i=-1;i<=1;i++)for(let j=0;j<2;j++){const p=G(i*1.08,(j-.5)*1.68,0,pv);bx(p,1.04,1.64,.04,0xc4c9d1,0,0,0,AL);const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1.6),pvM);m.position.z=.022;p.add(m)}
+[-.5,.5].forEach(y=>bx(pv,3.4,.05,.05,ALC,0,y,-.05,AL));bx(pv,.2,.15,.06,0x222,1.08,-.5,-.07);
+[-6.7,-5.3,-3.9].forEach(x=>{cy(W,.04,.6,ALC,x,.3,-2.1,'y',AL);cy(W,.04,2.0,ALC,x,1.0,-4.5,'y',AL)});
+reg('PV Array 4.8 kWp','6 ألواح شمسية أحادية البلورة',0x10285c,pv,0,1.5);
+// ---------- wind turbine ----------
+const wt=G(6,0,-3.4);cy(wt,.1,4.6,0xf2f4f7,0,2.3,0,'y',{roughness:.35});wt.children[0].geometry=new THREE.CylinderGeometry(.07,.13,4.6,24);
+bx(wt,.3,.32,.75,0xf2f4f7,0,4.7,.1,{roughness:.35});const hub=new THREE.Mesh(new THREE.ConeGeometry(.13,.3,24),M(0xe9ecf0));hub.rotation.x=PI/2;hub.position.set(0,4.7,.58);wt.add(hub);
+const rotor=G(0,4.7,.5,wt),bs=new THREE.Shape();bs.moveTo(-.05,0);bs.lineTo(.07,0);bs.lineTo(.12,.25);bs.lineTo(.03,1.4);bs.lineTo(-.02,1.45);bs.lineTo(-.06,.25);bs.closePath();
+const bg=new THREE.ExtrudeGeometry(bs,{depth:.025,bevelEnabled:false});for(let i=0;i<3;i++){const b=new THREE.Mesh(bg,M(0xf4f6f8,{roughness:.3}));b.rotation.z=i*PI*2/3;rotor.add(b)}
+cy(wt,.25,.06,0x555b66,0,.03,0,'y');reg('Wind Turbine 3 kW','توربين رياح ثلاثي الريش',0xe9ecf0,rotor,0,1.7);
+// ---------- grid pole ----------
+const gp=G(-5.5,0,1.8);cy(gp,.1,4,0x6b5a45,0,2,0,'y',{roughness:.9});gp.children[0].geometry=new THREE.CylinderGeometry(.08,.13,4,16);bx(gp,1.3,.08,.1,0x5a4630,0,3.7,0);
+[-.5,0,.5].forEach(x=>{cy(gp,.03,.14,0x8fa3b5,x,3.82,0,'y',{roughness:.2});wire([[-5.5+x,3.9,1.8],[-7.5+x,3.75,1.8],[-10,3.6,1.8]],0x222,.012)});
+cy(gp,.22,.55,0x7f8c96,.0,3.1,.32,'y',{metalness:.5});[-.08,.08].forEach(x=>cy(gp,.025,.1,0x333,x,3.43,.32,'y'));bx(gp,.25,.3,.12,0xdfe2e7,0,1.6,.14);cy(gp,.03,1.5,0x777,.09,.8,.1,'y');
+reg('Utility Grid + Transformer','الشبكة العامة (احتياط)',0xb07cff,gp,0,.5);
+// ---------- house load ----------
+const hs=G(4.8,0,1.4);bx(hs,2.2,1.3,1.6,0xe6dcc6,0,.65,0,{roughness:.8});
+{const sh=new THREE.Shape();sh.moveTo(-1.25,0);sh.lineTo(1.25,0);sh.lineTo(0,.8);sh.closePath();const rg=new THREE.ExtrudeGeometry(sh,{depth:1.9,bevelEnabled:false});rg.translate(0,0,-.95);const r=new THREE.Mesh(rg,M(0x9a4a32,{roughness:.8}));r.position.y=1.3;hs.add(r)}
+bx(hs,.4,.9,.04,0x6b4a2b,.6,.45,.81);const winM=M(0xffe9a8,{emissive:0xffc860,emissiveIntensity:.5});[-.55,.05].forEach(x=>{bx(hs,.58,.5,.03,0xf4f4f4,x,.75,.805);const w=new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.03),winM);w.position.set(x,.75,.82);hs.add(w)});
+bx(hs,.2,.28,.1,0xdfe2e7,-1.15,.9,.3);reg('AC Load (House)','الحمل الكهربائي المنزلي',0xff7a1a,hs,0,2.1);
+// ---------- power cabinet ----------
+const cab=G(-.8,1.05,-3.5);bx(W,3.7,.1,.7,0x555b66,-.8,.05,-3.5);
+const GR=0xb9bec6;bx(cab,3.6,1.9,.03,GR,0,0,-.3);bx(cab,3.6,.03,.62,GR,0,.95,0);bx(cab,3.6,.03,.62,GR,0,-.95,0);[-1.8,1.8].forEach(x=>bx(cab,.03,1.9,.62,GR,x,0,0));bx(cab,3.5,1.82,.012,0xe6e8ec,0,0,-.27,{metalness:.5,roughness:.4});
+function dev(x,y,w,h,d,col,o={}){const g=G(x,y,-.18,cab);bx(g,w,h,d,col,0,0,0,Object.assign({roughness:.45},o));return g}
+// MPPT
+let g=dev(-1.4,.28,.5,.72,.14,0x1f6fd0);silk(g,.5,.72,.0705,(c,P,s)=>{T(c,P,s,'MPPT 150/100',0,.3,.05);T(c,P,s,'SOLAR CHARGE CONTROLLER',0,.24,.022);RC(c,P,s,0,.08,.36,.2,'#0a0f14');T(c,P,s,'PV 245V  BAT 51.8V',0,.12,.026,'#5dff8a');T(c,P,s,'12.4 A',0,.04,.04,'#5dff8a');['PV+','PV-','BAT+','BAT-'].forEach((t,i)=>T(c,P,s,t,-.18+i*.12,-.22,.02))},700);
+[-.18,-.06].forEach(x=>term(g,x,-.3,x<-.1?0xd22222:0x222));[.06,.18].forEach((x,i)=>term(g,x,-.3,i?0x222:0xd22222));for(let i=0;i<4;i++)led(g,-.15+i*.1,-.15,.075,[0x30ff55,0x30ff55,0xf2c500,0x3050ff][i]);
+reg('MPPT Charge Controller','متحكم تتبع أقصى قدرة للألواح',0x1f6fd0,g,1);
+// wind rectifier + dump load
+g=dev(-.8,.3,.5,.62,.14,0x2f343d);silk(g,.5,.62,.0705,(c,P,s)=>{T(c,P,s,'WIND RECTIFIER',0,.24,.045);T(c,P,s,'3Φ AC → DC 48V',0,.16,.03,'#ddd');T(c,P,s,'+ DUMP LOAD CTRL',0,.1,.026,'#ddd');['U','V','W'].forEach((t,i)=>T(c,P,s,t,-.15+i*.15,-.2,.03,'#ddd'))},700);
+[0xf2c500,0x30c040,0xd22222].forEach((c,i)=>term(g,-.15+i*.15,-.27,c));
+const dump=G(-.8,-.2,-.18,cab);bx(dump,.46,.14,.1,0xc9ced6,0,0,0,AL);for(let i=0;i<7;i++)bx(dump,.012,.16,.12,0xaab0ba,-.2+i*.066,0,0,AL);[-.2,.2].forEach(x=>cy(dump,.022,.04,GOLD,x,-.09,.0,'y',{metalness:.9}));
+reg('Wind Rectifier + Dump Load','مقوّم التوربين وحمل التفريغ',0x2f343d,g,1);
+// bidirectional DC-DC
+g=dev(0,.3,.72,.72,.2,0x16181c);bx(g,.72,.12,.01,0xf06419,0,.3,.105);silk(g,.72,.72,.1062,(c,P,s)=>{T(c,P,s,'BIDIRECTIONAL DC-DC CONVERTER',0,.3,.026,'#fff');T(c,P,s,'48V / 100A  Buck-Boost',0,.17,.032,'#ddd')},800);
+for(let i=-6;i<=6;i++)bx(g,.016,.38,.07,0xb6bcc6,i*.05,-.1,.1,AL);[-.2,-.07,.07,.2].forEach((x,i)=>bx(g,.06,.04,.04,CU,x,-.33,.1,{metalness:.9,roughness:.3}));
+reg('Bidirectional DC-DC Converter','محول ثنائي الاتجاه لشحن/تفريغ البطارية',0xf06419,g,1);
+// hybrid inverter
+g=dev(1.05,.22,.8,1.1,.2,0xeceff3,{roughness:.35});bx(g,.7,.4,.01,0x15171b,0,.3,.105);
+silk(g,.7,.4,.1115,(c,P,s)=>{RC(c,P,s,0,.03,.5,.22,'#0a2a14');T(c,P,s,'230V  50Hz',0,.07,.05,'#6dff8f');T(c,P,s,'AC OUT  2.1 kW',0,-.01,.038,'#6dff8f');['MENU','▲','▼','OK'].forEach((t,i)=>{D(c,P,s,-.24+i*.16,-.14,.035,'#333');T(c,P,s,t,-.24+i*.16,-.14,.02,'#ccc')})},700,0,.3);
+silk(g,.7,.4,.1065,(c,P,s)=>{T(c,P,s,'HYBRID INVERTER 5kVA',0,.1,.036,'#333');T(c,P,s,'48VDC → 230VAC PURE SINE',0,.04,.024,'#666');D(c,P,s,0,-.13,.14,'#222');D(c,P,s,0,-.13,.12,'#111');for(let i=0;i<8;i++){c.strokeStyle='#555';c.lineWidth=.008*s;const a=i*PI/4,[X,Y]=P(0,-.13);c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*.115*s,Y+Math.sin(a)*.115*s);c.stroke()}},700,0,-.3);
+reg('Hybrid Inverter 5 kVA','محول DC/AC موجة جيبية نقية',0xeceff3,g,1,.4);
+// DC bus
+[-.34,-.40].forEach((y,i)=>{bx(cab,2.7,.045,.02,CU,-.2,y,-.15,{metalness:.9,roughness:.3});bx(cab,2.7,.012,.024,i?0x2a6fff:0xd22222,-.2,y+.024,-.15)});[-1.5,-.3,.9].forEach(x=>cy(cab,.02,.06,0xf2f2f2,x,-.37,-.19,'z'));
+[-1.45,-.82,-.05,.9].forEach(x=>bx(cab,.03,.2,.012,CU,x,-.18,-.12,{metalness:.9,roughness:.3}));
+silk(cab,.4,.06,-.139,()=>{},8);const dcl=G(-.2,-.37,-.1,cab);reg('DC Bus 48 V (Copper)','القضبان النحاسية للتيار المستمر',0xb87333,dcl,1,.15);
+// sensors
+const hall=new THREE.Mesh(new THREE.TorusGeometry(.09,.03,12,28),M(0x20262e));hall.rotation.y=PI/2;hall.position.set(-.9,-.37,-.15);cab.add(hall);
+g=G(-.9,-.52,-.1,cab);bx(g,.1,.07,.012,0x2a62d6);silk(g,.1,.07,.0065,(c,P,s)=>T(c,P,s,'ACS712',0,0,.022),200);bx(g,.07,.05,.012,0xc0262d,.12,0,0);silk(g,.07,.05,.0065,(c,P,s)=>T(c,P,s,'V-SENS',0,0,.014),200,.12,0);
+reg('Current & Voltage Sensors','حساس تيار (Hall) وحساس جهد',0x2a62d6,g,1);
+// breakers
+bx(cab,.5,.03,.012,0xbfc4cc,-1.3,-.63,-.2,AL);for(let i=0;i<10;i++){const r=i<4;bx(cab,.036,.1,.06,0xf0f0f0,-1.5+i*.04,-.63,-.17);bx(cab,.016,.03,.02,r?0xd22222:0x111111,-1.5+i*.04,-.6,-.14)}
+g=G(-1.3,-.63,-.14,cab);reg('Breakers + SPD','قواطع حماية وحماية من الصواعق',0xd22222,g,1,.15);
+// smart meter
+g=G(.7,-.64,-.18,cab);bx(g,.22,.2,.07,0xf2f2f2);silk(g,.22,.2,.0355,(c,P,s)=>{RC(c,P,s,0,.03,.16,.07,'#9ad28a');T(c,P,s,'1234.5 kWh',0,.03,.03,'#123');T(c,P,s,'SMART METER',0,-.06,.02,'#444')},300);
+reg('Smart Energy Meter','عدّاد طاقة ذكي',0x9ad28a,g,1);
+// EMS controller (ESP32 + TFT)
+const em=G(-.3,-.64,-.2,cab);bx(em,.9,.4,.012,0x1f2937);[[-.42,-.18],[.42,-.18],[-.42,.18],[.42,.18]].forEach(p=>cy(em,.012,.03,METAL,p[0],p[1],.02,'z',{metalness:.9}));
+bx(em,.12,.28,.012,0x151517,-.3,0,.014);bx(em,.1,.1,.012,0xc9ced6,-.3,.07,.026,{metalness:.8,roughness:.3});bx(em,.1,.05,.008,0x0e0e10,-.3,.145,.02);bx(em,.05,.04,.03,0xc9ced6,-.3,-.15,.02,{metalness:.8});
+silk(em,.12,.28,.0215,(c,P,s)=>{T(c,P,s,'ESP32',0,.07,.025,'#333');T(c,P,s,'DEVKIT',0,-.05,.016,'#ddd')},300,-.3,0);[-.37,-.23].forEach(x=>{for(let i=0;i<9;i++)bx(em,.012,.012,.05,GOLD,x,-.11+i*.027,.035,{metalness:.9})});
+bx(em,.4,.28,.015,0x0f4c81,.2,0,.012);const tf=dyn(320,200);const tp=new THREE.Mesh(new THREE.PlaneGeometry(.34,.21),new THREE.MeshBasicMaterial({map:tf.t}));tp.position.set(.2,0,.0215);em.add(tp);
+reg('Fuzzy EMS Controller (ESP32 + TFT)','المتحكم الضبابي لإدارة الطاقة',0x0f4c81,em,1,.35);
+// doors
+const dL=G(-1.8,0,.3,cab),dR=G(1.8,0,.3,cab);bx(dL,1.78,1.9,.04,0xd5d9df,.9,0,0,{roughness:.35});bx(dR,1.78,1.9,.04,0xd5d9df,-.9,0,0,{roughness:.35});
+const hm=dyn(512,320);bx(dL,1.0,.64,.03,0x15171b,.9,.35,.03);const hp=new THREE.Mesh(new THREE.PlaneGeometry(.92,.575),new THREE.MeshBasicMaterial({map:hm.t}));hp.position.set(.9,.35,.047);dL.add(hp);
+silk(dL,1.78,1.9,.0215,(c,P,s)=>{T(c,P,s,'HYBRID MICROGRID  –  FUZZY EMS',0,.8,.06,'#223');['RUN','GRID','BATT','ALARM'].forEach((t,i)=>T(c,P,s,t,-.5+i*.33,-.28,.04,'#222'))},1000,.9,0);
+[[0,0x30ff55],[1,0x30ff55],[2,0xf2c500],[3,0xff2a2a]].forEach(p=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.04,16,16),M(p[1],{emissive:p[1],emissiveIntensity:1.1}));l.position.set(.9-.5+p[0]*.33,-.2,.05);l.scale.z=.6;dL.add(l)});
+cy(dR,.17,.03,0xf2c500,-.9,-.1,.04,'z');cy(dR,.12,.06,0xd90f0f,-.9,-.1,.07,'z',{roughness:.25});cy(dR,.06,.04,0x1a1a1a,-.5,-.1,.05,'z');
+silk(dR,1.78,1.9,.0215,(c,P,s)=>{T(c,P,s,'E-STOP',0,-.34,.05,'#222');T(c,P,s,'MODE',.4,-.24,.04,'#222');RC(c,P,s,0,.55,.7,.4,'#f2c500');T(c,P,s,'⚠ DANGER',0,.6,.07,'#111');T(c,P,s,'400V DC / 230V AC',0,.48,.05,'#111')},900,-.9,0);
+for(let i=0;i<8;i++)bx(dR,.9,.025,.02,0x9aa0aa,-.9,.2-i*.06,.03);
+reg('HMI Screen','شاشة المراقبة',0x17406b,hp,0,.4);
+// ---------- battery cabinet ----------
+const bc=G(2.5,1.0,-3.4);bx(W,1.7,.08,1.0,0x555b66,2.5,.04,-3.4);const BW=0xeceff3;bx(bc,1.5,1.8,.04,BW,0,0,-.43);bx(bc,1.5,.04,.9,BW,0,.9,0);bx(bc,1.5,.04,.9,BW,0,-.9,0);[-.75,.75].forEach(x=>bx(bc,.04,1.8,.9,BW,x,0,0));bx(bc,1.5,.3,.04,0x2b3038,0,.75,.43);
+[-.62,-.28,.06,.4].forEach((y,i)=>{const m=G(0,y,.0,bc);bx(m,1.3,.3,.7,0x8d949e,0,0,0,{metalness:.6,roughness:.4});bx(m,1.3,.3,.01,0x1f6fd0,0,0,.355);silk(m,1.1,.2,.0065,(c,P,s)=>{T(c,P,s,'LiFePO4  51.2V  100Ah',0,.04,.05);T(c,P,s,'5.12 kWh  ·  CAN / RS485',0,-.05,.034,'#cde')},700,0,0).position.z=.361;term(m,0,0,0);
+ [-.45,.45].forEach((x,k)=>cy(m,.04,.05,k?0x222:0xd22222,x,0,.375,'z',{roughness:.4}));led(m,.1,.1,.36,0x30ff55);[-.3,.3].forEach(x=>bx(m,.18,.03,.04,0x444,x,.08,.37))});
+bx(bc,.07,1.2,.03,CU,-.58,-.1,.4,{metalness:.9,roughness:.3});bx(bc,.07,1.2,.03,CU,.58,-.1,.4,{metalness:.9,roughness:.3});
+const gl=new THREE.Mesh(new THREE.BoxGeometry(1.46,1.4,.02),new THREE.MeshPhysicalMaterial({color:0xaec4d8,transparent:true,opacity:.16,roughness:.05,clearcoat:1,depthWrite:false}));gl.position.set(0,-.2,.44);bc.add(gl);
+const bd=dyn(512,160);const bp=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),new THREE.MeshBasicMaterial({map:bd.t}));bp.position.set(0,.75,.455);bc.add(bp);
+reg('LiFePO4 Battery Bank 48V 400Ah','بطارية ليثيوم 20 kWh + BMS',0x1f6fd0,bc,0,1.05);
+// ---------- energy flow paths ----------
+const flows=[];function path(pts,col,key){const c3=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),false,'catmullrom',.05);W.add(new THREE.Mesh(new THREE.TubeGeometry(c3,80,.035,8),M(0x2c3440,{roughness:.6})));
+ const ps=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.075,10,10),new THREE.MeshBasicMaterial({color:col}));m.visible=false;W.add(m);ps.push(m)}flows.push({c:c3,ps,key,t:0,len:c3.getLength()})}
+path([[-3.65,.06,-2.5],[-2,.06,-2.6],[-2,.06,-3.2]],0xffc400,'PV');
+path([[6,.06,-3.1],[6,.06,-1.9],[.2,.06,-1.9],[.2,.06,-3.2]],0x2ee6e6,'Pw');
+path([[.8,.06,-3.2],[.8,.06,-2.4],[2.5,.06,-2.4],[2.5,.06,-2.95]],0x45d16a,'pb');
+path([[-.4,.06,-3.2],[-.4,.06,-1.2],[3.3,.06,-1.2],[3.3,.06,1.2],[3.7,.06,1.2]],0xff7a1a,'load');
+path([[-5.5,.06,1.5],[-5.5,.06,-1.0],[-1.4,.06,-1.0],[-1.4,.06,-3.2]],0xb07cff,'pg');
+function wire(pts,col,r=.011){W.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p))),30,r,6),M(col,{roughness:.6})))}
+W.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true}});
+// ---------- fuzzy logic ----------
+const tri=(x,a,b,c)=>x<=a||x>=c?0:x<b?(x-a)/(b-a):(c-x)/(c-b);
+const trap=(x,a,b,c,d)=>x<a||x>d?0:x<b?(x-a)/(b-a):x<=c?1:(d-x)/(d-c);
+const MP=[x=>trap(x,-6.1,-6,-4,-2),x=>tri(x,-4,-2,0),x=>tri(x,-1.5,0,1.5),x=>tri(x,0,2,4),x=>trap(x,2,4,6,6.1)];
+const MS=[x=>trap(x,-1,0,20,45),x=>tri(x,25,50,75),x=>trap(x,55,80,100,101)];
+const MO=[u=>trap(u,-1.01,-1,-.8,-.4),u=>tri(u,-.8,-.4,0),u=>tri(u,-.3,0,.3),u=>tri(u,0,.4,.8),u=>trap(u,.4,.8,1,1.01)];
+const RU=[[2,1,0],[2,1,1],[3,2,2],[4,3,2],[4,4,3]],NP=['NB','NS','Z','PS','PB'],NS=['Low','Med','High'],NO=['DH','DL','Z','CL','CH'];
+function fuzzy(pn,soc){pn=Math.max(-6,Math.min(6,pn));const mp=MP.map(f=>f(pn)),ms=MS.map(f=>f(soc)),fire=[0,0,0,0,0],rules=[];
+ for(let p=0;p<5;p++)for(let s=0;s<3;s++){const w=Math.min(mp[p],ms[s]);if(w>0){fire[RU[p][s]]=Math.max(fire[RU[p][s]],w);rules.push([w,p,s])}}
+ const agg=u=>Math.max(...fire.map((f,o)=>Math.min(f,MO[o](u))));let n=0,d=0;for(let i=0;i<=200;i++){const u=-1+i/100,m=agg(u);n+=u*m;d+=m}
+ rules.sort((a,b)=>b[0]-a[0]);return{out:d?n/d:0,agg,rules,pn}}
+// ---------- simulation ----------
+const st={G:750,v:7,load:2.6,soc:55,grid:true,auto:false,h:9},CAP=20,PMAX=4;let sim={};
+function calc(){const PV=5*st.G/1000*.95,Pw=st.v>20?0:3*Math.pow(Math.min(1,Math.max(0,(st.v-3)/8)),3),pn=PV+Pw-st.load,fz=fuzzy(pn,st.soc);let pb=fz.out*PMAX;
+ if(!st.grid)pb=Math.max(-PMAX,Math.min(PMAX,pn));if(st.soc>=98&&pb>0)pb=0;if(st.soc<=10&&pb<0)pb=0;
+ const pg=st.grid?st.load+pb-PV-Pw:0,unmet=st.grid?0:Math.max(0,st.load-(PV+Pw-pb));return{PV,Pw,pn,fz,pb,pg,unmet,load:st.load}}
+// ---------- UI ----------
+const lay=document.body,list=document.getElementById('list'),hx=c=>'#'+c.toString(16).padStart(6,'0');
+const labs=L.map(l=>{const d=document.createElement('div');d.className='lb';d.style.setProperty('--c',hx(l.col));d.textContent=l.name;lay.appendChild(d);return d});
+list.innerHTML=L.map(l=>`<div><b><i style="background:${hx(l.col)}"></i>${l.name}</b><span>${l.desc}</span></div>`).join('');
+const SL=[['G','الإشعاع الشمسي W/m²',0,1000,10],['v','سرعة الرياح m/s',0,16,.5],['load','الحمل kW',0,6,.1],['soc','شحن البطارية SOC %',0,100,1]];
+document.getElementById('sls').innerHTML=SL.map(s=>`<div class="sl"><label>${s[1]}</label><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${st[s[0]]}"><output id="o_${s[0]}"></output></div>`).join('');
+const kAuto=document.getElementById('kAuto');
+SL.forEach(s=>document.getElementById('s_'+s[0]).oninput=e=>{st[s[0]]=+e.target.value;if(s[0]!='soc'&&st.auto){st.auto=false;kAuto.checked=false}});
+document.getElementById('kGrid').onchange=e=>st.grid=e.target.checked;kAuto.onchange=e=>st.auto=e.target.checked;
+const rd=document.getElementById('rd');const RDK=['PV','Wind','Load','Pnet','Pbat','Grid','SOC','Fuzzy'];rd.innerHTML=RDK.map(k=>`<div>${k}<b id="r_${k}"></b></div>`).join('');
+const fz=document.getElementById('fz'),fx=fz.getContext('2d'),COL=['#e5484d','#f5a524','#3ecf8e','#3b9eff','#a78bfa'];
+function plot(x0,fns,lo,hi,cur,title,agg,cen){const w=92,h=78,y0=24,X=v=>x0+(v-lo)/(hi-lo)*w;fx.strokeStyle='#8888';fx.lineWidth=1;fx.setLineDash([]);fx.strokeRect(x0,y0,w,h);fx.fillStyle='#999';fx.font='10px Arial';fx.textAlign='center';fx.fillText(title,x0+w/2,14);fx.fillText(lo,x0+8,y0+h+11);fx.fillText(hi,x0+w-8,y0+h+11);
+ if(agg){fx.fillStyle='rgba(62,207,142,.4)';fx.beginPath();fx.moveTo(X(lo),y0+h);for(let i=0;i<=100;i++){const u=lo+(hi-lo)*i/100;fx.lineTo(X(u),y0+h-agg(u)*h)}fx.lineTo(X(hi),y0+h);fx.fill()}
+ fns.forEach((f,k)=>{fx.strokeStyle=COL[k%5];fx.lineWidth=1.4;fx.beginPath();for(let i=0;i<=100;i++){const u=lo+(hi-lo)*i/100,yy=y0+h-f(u)*h;i?fx.lineTo(X(u),yy):fx.moveTo(X(u),yy)}fx.stroke()});
+ const cx=cen!=null?cen:cur;if(cx!=null){fx.strokeStyle='#e5c100';fx.lineWidth=1.5;fx.setLineDash([3,3]);fx.beginPath();fx.moveTo(X(cx),y0);fx.lineTo(X(cx),y0+h);fx.stroke();fx.setLineDash([])}}
+let th=.75,ph=1.12,rad=15.5,tth=th,tph=ph,trad=rad,tg=V3(0,1,-.5),ct=V3(0,1,-.5),showL=true,auto=false,openT=0;
+const Vw={q:[.75,1.12,15.5,0,1,-.5],p:[.5,1.2,8,-5,1,-3],w:[.2,1.4,8.5,6,2.5,-3.4],c:[.1,1.4,5.5,-.8,1,-3.5],k:[.3,1.4,5,2.5,1,-3.4],h:[.8,1.2,7,4.5,.8,1.4],t:[0,.15,18,0,0,-.5]};
+const rot=document.getElementById('bRot'),stopAuto=()=>{auto=false;rot.classList.remove('on')};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-v]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=Vw[b.dataset.v];stopAuto();tth=v[0]+Math.round((th-v[0])/(2*PI))*2*PI;tph=v[1];trad=v[2];tg.set(v[3],v[4],v[5])});
+rot.onclick=()=>{auto=!auto;rot.classList.toggle('on',auto)};
+document.getElementById('bOpen').onclick=e=>{e.target.classList.toggle('on');openT=openT?0:1};
+document.getElementById('bLab').onclick=e=>{showL=!showL;e.target.classList.toggle('on',showL)};
+const bList=document.getElementById('bList'),bSim=document.getElementById('bSim'),simP=document.getElementById('sim');
+bList.onclick=()=>{list.classList.toggle('show');bList.classList.toggle('on')};bSim.onclick=()=>{simP.classList.toggle('show');bSim.classList.toggle('on')};
+if(innerWidth<900){simP.classList.remove('show');bSim.classList.remove('on')}
+let drag=null;const pts=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY};stopAuto()});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;
+ if(pts.size==2){const a=[...pts.values()],o=Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY);pts.set(e.pointerId,e);const b=[...pts.values()],n=Math.hypot(b[0].clientX-b[1].clientX,b[0].clientY-b[1].clientY);trad=Math.min(26,Math.max(2.5,trad*o/n));return}
+ pts.set(e.pointerId,e);tth-=(e.clientX-drag.x)*.008;tph=Math.min(3.0,Math.max(.12,tph-(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY}});
+const up=e=>pts.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();trad=Math.min(26,Math.max(2.5,trad*(1+e.deltaY*.001)))},{passive:false});
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<.8?58:34;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+// ---------- dynamic displays ----------
+function drawDisp(a){let x=hm.x;x.fillStyle='#08182b';x.fillRect(0,0,512,320);x.fillStyle='#17406b';x.fillRect(0,0,512,44);x.fillStyle='#fff';x.font='bold 26px Arial';x.textAlign='left';x.fillText('MICROGRID EMS',14,31);
+ const rows=[['PV',a.PV,'#ffc400'],['WIND',a.Pw,'#2ee6e6'],['LOAD',a.load,'#ff7a1a'],['BATT',a.pb,'#45d16a'],['GRID',a.pg,'#b07cff']];x.font='bold 27px "Courier New",monospace';
+ rows.forEach((r,i)=>{x.fillStyle=r[2];x.textAlign='left';x.fillText(r[0],16,86+i*48);x.textAlign='right';x.fillText((r[1]>=0&&i>2?'+':'')+r[1].toFixed(2)+' kW',270,86+i*48)});
+ x.lineWidth=14;x.strokeStyle='#223';x.beginPath();x.arc(395,165,72,0,2*PI);x.stroke();x.strokeStyle=st.soc>30?'#45d16a':'#e5484d';x.beginPath();x.arc(395,165,72,-PI/2,-PI/2+2*PI*st.soc/100);x.stroke();
+ x.fillStyle='#fff';x.textAlign='center';x.font='bold 40px Arial';x.fillText(Math.round(st.soc)+'%',395,178);x.font='18px Arial';x.fillStyle='#9ab';x.fillText('SOC',395,205);
+ const m=a.pb>.05?['CHARGING','#45d16a']:a.pb<-.05?['DISCHARGING','#f5a524']:['IDLE','#9ab'];x.fillStyle=m[1];x.font='bold 30px Arial';x.fillText(m[0],395,275);hm.t.needsUpdate=true;
+ x=bd.x;x.fillStyle='#0b0f14';x.fillRect(0,0,512,160);for(let i=0;i<10;i++){x.fillStyle=st.soc>=(i+1)*10-5?(st.soc>30?'#45d16a':'#e5484d'):'#1d2530';x.fillRect(14+i*34,26,28,76)}
+ x.fillStyle='#fff';x.font='bold 40px Arial';x.textAlign='left';x.fillText('SOC '+Math.round(st.soc)+'%',372,60);x.font='bold 26px Arial';x.fillStyle=m[1];x.fillText(a.pb>.05?'▲ CHG':a.pb<-.05?'▼ DIS':'● IDLE',372,100);x.fillStyle='#9ab';x.font='20px Arial';x.fillText('48V · '+Math.abs(a.pb).toFixed(2)+' kW',14,138);bd.t.needsUpdate=true;
+ x=tf.x;x.fillStyle='#071a2c';x.fillRect(0,0,320,200);x.fillStyle='#1b6aa5';x.fillRect(0,0,320,30);x.fillStyle='#fff';x.font='bold 20px Arial';x.textAlign='left';x.fillText('FUZZY EMS',10,22);x.font='bold 22px "Courier New",monospace';x.fillStyle='#8fd';x.fillText('Pnet '+a.pn.toFixed(2)+'kW',10,64);x.fillText('SOC  '+st.soc.toFixed(0)+'%',10,92);
+ x.fillStyle='#223';x.fillRect(10,130,300,22);x.fillStyle=a.fz.out>=0?'#45d16a':'#f5a524';const o=a.fz.out;x.fillRect(160,130,150*o,22);x.fillStyle='#fff';x.fillRect(158,126,4,30);x.font='bold 20px Arial';x.textAlign='center';x.fillText('Pbat cmd '+(o>=0?'+':'')+o.toFixed(2)+' pu',160,182);tf.t.needsUpdate=true}
+// ---------- loop ----------
+const tmp=V3(0,0,0);let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(st.auto){st.h=(st.h+dt*900/3600)%24;const h=st.h;st.G=Math.round(1000*Math.pow(Math.max(0,Math.sin(PI*(h-6)/12)),1.3)*(.88+.12*Math.sin(h*2.3)));st.v=Math.max(0,Math.min(16,6+3*Math.sin(h*.7)+1.5*Math.sin(h*2.9)));st.load=Math.max(.4,1+1.6*Math.exp(-Math.pow((h-7.5)/1.5,2))+3.4*Math.exp(-Math.pow((h-19.5)/2,2)));['G','v','load'].forEach(k=>document.getElementById('s_'+k).value=st[k])}
+ sim=calc();st.soc=Math.max(0,Math.min(100,st.soc+(sim.pb>0?sim.pb*.95:sim.pb/.95)/CAP*100*dt*(st.auto?900:300)/3600));document.getElementById('s_soc').value=st.soc;
+ const k={PV:sim.PV,Pw:sim.Pw,pb:sim.pb,load:sim.load,pg:sim.pg};
+ flows.forEach(f=>{const P=k[f.key],a=Math.abs(P),sp=(.5+a*.55)/f.len*dt*Math.sign(P);f.t=(f.t+sp+1)%1;f.ps.forEach((m,i)=>{m.visible=a>.03;if(m.visible){f.c.getPointAt((f.t+i/16)%1,m.position);m.position.y+=.09}})});
+ rotor.rotation.z-=dt*(st.v>3&&st.v<20?.25*st.v:0);
+ sun.scale.setScalar(.4+.9*st.G/1000);sun.visible=st.G>15;winM.emissiveIntensity=.15+sim.load/6*1.9;
+ uiT+=dt;if(uiT>.15){uiT=0;drawDisp(sim);
+  document.getElementById('o_G').textContent=st.G;document.getElementById('o_v').textContent=(+st.v).toFixed(1);document.getElementById('o_load').textContent=(+st.load).toFixed(1);document.getElementById('o_soc').textContent=Math.round(st.soc);
+  const v={PV:sim.PV.toFixed(2),Wind:sim.Pw.toFixed(2),Load:sim.load.toFixed(2),Pnet:sim.pn.toFixed(2),Pbat:(sim.pb>=0?'+':'')+sim.pb.toFixed(2),Grid:st.grid?(sim.pg>=0?'+':'')+sim.pg.toFixed(2):'OFF',SOC:st.soc.toFixed(0)+'%',Fuzzy:(sim.fz.out>=0?'+':'')+sim.fz.out.toFixed(2)};RDK.forEach(n=>document.getElementById('r_'+n).textContent=v[n]);
+  const md=document.getElementById('mode'),ch=sim.pb>.05,ds=sim.pb<-.05;md.textContent=(ch?'⬆ شحن البطارية':ds?'⬇ تفريغ البطارية':'● البطارية في وضع الانتظار')+(sim.unmet>.05?' · عجز '+sim.unmet.toFixed(1)+'kW':'');md.style.background=sim.unmet>.05?'#e5484d':ch?'#1f9d55':ds?'#d98a00':'#6b7480';
+  document.getElementById('clk').textContent=st.auto?String(Math.floor(st.h)).padStart(2,'0')+':'+String(Math.floor(st.h%1*60)).padStart(2,'0'):'';
+  fx.clearRect(0,0,300,118);plot(2,MP,-6,6,sim.fz.pn,'Pnet (kW)');plot(104,MS,0,100,st.soc,'SOC (%)');plot(206,MO,-1,1,null,'Pbat (pu)',sim.fz.agg,sim.fz.out);
+  document.getElementById('rl').innerHTML=sim.fz.rules.slice(0,3).map(r=>`IF Pnet=${NP[r[1]]} & SOC=${NS[r[2]]} → ${NO[RU[r[1]][r[2]]]} (${r[0].toFixed(2)})`).join('<br>')}
+ if(auto)tth+=.004;th+=(tth-th)*.1;ph+=(tph-ph)*.1;rad+=(trad-rad)*.1;ct.lerp(tg,.1);
+ dL.rotation.y+=(-1.9*openT-dL.rotation.y)*.1;dR.rotation.y=-dL.rotation.y;
+ C.position.set(ct.x+rad*Math.sin(ph)*Math.sin(th),ct.y+rad*Math.cos(ph),ct.z+rad*Math.sin(ph)*Math.cos(th));C.lookAt(ct);C.updateMatrixWorld();
+ const w=innerWidth,h=innerHeight;
+ L.forEach((l,i)=>{const d=labs[i];if(!showL||(l.inn&&dL.rotation.y>-.9)){d.style.display='none';return}
+  l.obj.getWorldPosition(tmp);tmp.y+=l.dy;tmp.project(C);if(tmp.z>1){d.style.display='none';return}
+  d.style.display='block';d.style.left=((tmp.x+1)/2*w)+'px';d.style.top=((1-tmp.y)/2*h)+'px'});
+ R.render(S,C);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
